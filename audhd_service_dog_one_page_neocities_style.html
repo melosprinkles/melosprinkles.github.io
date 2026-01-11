@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <title>en plats som håller</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    /* === WEBCORE / PIXEL AESTHETIC === */
+    :root {
+      --bg: #e8f7f1;        /* soft mint */
+      --bg-2: #ccefe3;      /* aero green */
+      --pink: #ff5fa2;
+      --pink-dark: #c91f6a;
+      --cyan: #7df9ff;
+      --black: #111111;
+      --white: #ffffff;
+      --glass: rgba(255,255,255,0.6);
+    }
+
+    html, body {
+      position: relative;
+      font-family: "MS UI Gothic", "Verdana", monospace;
+      overflow-y: auto;
+    }
+
+    /* === BACKGROUND LAYER === */
+    .background {
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          var(--bg) 0px,
+          var(--bg) 12px,
+          var(--bg-2) 12px,
+          var(--bg-2) 24px
+        );
+      z-index: 0;
+    }
+
+    /* === FOREGROUND LAYER === */
+    .foreground {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+      box-sizing: border-box;
+    }
+
+    /* === WINDOW FRAME === */
+    .window {
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+      backdrop-filter: blur(4px);
+      border: 3px solid var(--black);
+      box-shadow: 6px 6px 0 var(--pink);
+      width: 720px;
+      min-height: 500px;
+      position: relative;
+    }
+
+    .titlebar {
+      background: linear-gradient(90deg, var(--pink), var(--cyan));
+      color: var(--black);
+      padding: 6px 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--black);
+    }
+
+    .titlebar span {
+      font-weight: bold;
+    }
+
+    .content {
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* === NAV === */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    nav button {
+      background: var(--white);
+      border: 2px solid var(--black);
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--pink);
+    }
+
+    nav button:hover {
+      background: var(--pink);
+      color: var(--white);
+    }
+
+    /* === SECTIONS === */
+    section {
+      display: none;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    h1 {
+      font-size: 16px;
+      margin: 0 0 8px 0;
+    }
+
+    h2 {
+      font-size: 14px;
+      margin-top: 0;
+      color: var(--pink-dark);
+    }
+
+    .divider {
+      height: 3px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--pink) 0px,
+          var(--pink) 6px,
+          var(--black) 6px,
+          var(--black) 12px
+        );
+      margin: 16px 0;
+    }
+
+    .note {
+      background: #fff7fb;
+      border: 2px dashed var(--pink-dark);
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    footer {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 24px;
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.7;
+    }
+      
+    /* === FLOATING SIDE DECOR === */
+    .side-decor {
+      position: absolute;
+      top: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      pointer-events: none;
+      opacity: 0.9;
+      animation: floaty 8s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .side-decor::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.2),
+        rgba(0,0,0,0.2) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    .side-decor.left { left: 24px; }
+    .side-decor.right { right: 24px; }
+
+    .side-decor img {
+      max-width: 120px;
+      image-rendering: auto;
+      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+    }
+
+    .icon-label {
+      font-size: 11px;
+      text-align: center;
+      color: var(--black);
+      opacity: 0.7;
+    }
+
+    .side-decor.left { left: 24px; }
+    .side-decor.right { right: 24px; }
+
+    .side-decor img {
+      max-width: 120px;
+      image-rendering: auto;
+      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="background"></div>
+
+  <div class="foreground">
+    <div class="side-decor left">
+      <div>
+        <img src="https://i.imgur.com/0Z8FQYp.png" alt="frutiger bubble" />
+        <div class="icon-label">min värld</div>
+      </div>
+      <div>
+        <img src="https://blinkies.cafe/b/display/0280-pinkalien.gif" alt="blinkie" />
+        <div class="icon-label">trygg</div>
+      </div>
+    </div>
+    <div class="side-decor right">
+      <div>
+        <img src="https://i.imgur.com/7uKQZcC.png" alt="frutiger grass" />
+        <div class="icon-label">lugna saker</div>
+      </div>
+      <div>
+        <img src="https://blinkies.cafe/b/display/0280-pinkalien.gif" alt="blinkie" />
+        <div class="icon-label">favoriter</div>
+      </div>
+    </div>
+    <div class="window">
+    <div class="titlebar">
+      <span>personligt_brev.html</span>
+      <span>□ ✕</span>
+    </div>
+
+    <div class="content">
+
+      <img src="https://i.pinimg.com/originals/36/99/a6/3699a69841aba138c6932867e1de8386.png" alt="pixel illustration" style="float:right; max-width:160px; margin:0 0 8px 12px; image-rendering: pixelated;">
+
+      <nav>
+        <button onclick="loadSection('intro')">start</button>
+        <button onclick="loadSection('about')">jag</button>
+        <button onclick="loadSection('school')">skolan</button>
+        <button onclick="loadSection('dog')">servicehund</button>
+        <button onclick="loadSection('ask')">ansökan</button>
+      </nav>
+
+      <section id="intro" class="active">
+        <h2>hej</h2>
+        <p>
+          Det här är ett personligt brev, byggt som en webbsida.
+          Inte för att vara originell, utan för att det är så här
+          jag kan förklara saker på ett sätt som håller ihop.
+        </p>
+        <p>
+          Jag är 15 år och ska börja gymnasiet i höst.
+          Det här är min berättelse om skolan, om stöd,
+          och om varför jag söker hjälp för att kunna fungera.
+        </p>
+        <div class="divider"></div>
+        <div class="note">
+          Allt på den här sidan är sant, personligt och skrivet
+          för att förklara ett behov som annars ofta försvinner
+          i formulär och rutor.
+        </div>
+      </section>
+
+      <section id="about">
+        <h2>vem jag är</h2>
+        <p>
+          Jag är kreativ, tänker i detaljer och märker snabbt
+          mönster, stämningar och förändringar.
+          Jag tycker om system, djur och platser där
+          saker är förutsägbara.
+        </p>
+        <p>
+          Samtidigt kräver vardagen mycket energi.
+          Sådant som verkar enkelt för andra
+          tar ofta lång tid att bearbeta för mig.
+        </p>
+        <p>
+          Utåt kan det se ut som trötthet eller frånvaro.
+          Inuti pågår ett konstant arbete med att
+          sortera intryck och hålla ihop.
+        </p>
+
+        <div class="divider"></div>
+
+        <p><strong>Sådant jag tycker om:</strong></p>
+        <ul>
+          <li>[intresse]</li>
+          <li>[intresse]</li>
+          <li>[intresse]</li>
+          <li>[intresse]</li>
+        </ul>
+
+        <div class="divider"></div>
+
+        <p>
+          Jag mår bäst när jag får fördjupa mig i sådant
+          som intresserar mig på riktigt, utan tidspress.
+          Då kan jag fokusera länge, lära mig mycket
+          och känna mig kompetent.
+        </p>
+        <p>
+          När omgivningen är tydlig och lugn
+          fungerar jag bättre – både socialt
+          och kunskapsmässigt.
+        </p>
+        <p>
+          Det är också därför det är viktigt för mig
+          att ha stöd som inte bara handlar om skolan,
+          utan om hela vardagen runt omkring.
+        </p>
+        <p>
+          Den här sidan är ett exempel på hur jag
+          kan uttrycka mig när jag får använda
+          ett format som passar mig.
+        </p>
+      </section>
+
+      <section id="school">
+        <h2>skolan</h2>
+        <p>
+          Skolan är en av de platser där det märks tydligast
+          hur mycket stöd jag behöver för att fungera.
+        </p>
+        <p>
+          Gymnasiet innebär nya byggnader, fler människor,
+          högre tempo och större krav på självständighet.
+          För mig innebär det också ökad risk för stress,
+          ångest och skolfrånvaro om stödet inte är rätt.
+        </p>
+        <div class="note">
+          Med rätt hjälp är jag kapabel, motiverad
+          och vill klara skolan.
+          Utan rätt hjälp blir belastningen snabbt för stor.
+        </div>
+      </section>
+
+      <section id="dog">
+        <h2>varför en servicehund</h2>
+        <p>
+          En servicehund är ett hjälpmedel.
+          Den kan ge stöd där vuxna, scheman
+          och anpassningar inte alltid räcker.
+        </p>
+        <ul>
+          <li>hjälpa till att bryta stressreaktioner</li>
+          <li>skapa trygghet i nya miljöer</li>
+          <li>underlätta övergångar och rutiner</li>
+          <li>ge fysisk närvaro som lugnar kroppen</li>
+        </ul>
+        <p>
+          En tränad hund är konsekvent,
+          tillgänglig och neutral –
+          och kan göra skillnad varje dag.
+        </p>
+      </section>
+
+      <section id="ask">
+        <h2>ansökan om stöd</h2>
+        <p>
+          Jag ansöker om ekonomiskt stöd för att
+          kunna utbilda och skaffa en servicehund
+          anpassad efter mina behov.
+        </p>
+        <p>
+          Kostnaden för utbildning, certifiering
+          och utrustning är hög och svår att bära
+          utan extern hjälp.
+        </p>
+        <p>
+          Med rätt stöd ökar mina möjligheter
+          att genomföra gymnasiet, bygga
+          självständighet och få en hållbar framtid.
+        </p>
+        <div class="divider"></div>
+        <div class="note">
+          Det här är inte något extra.
+          Det är en förutsättning för att vardagen
+          ska fungera.
+        </div>
+      </section>
+
+    </div>
+      </div>
+  </div>
+
+  <footer>
+    Ash @ 2026
+  </footer>
+
+  <script>
+    function loadSection(id) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>en plats som håller</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    /* === WEBCORE / PIXEL AESTHETIC === */
+    :root {
+      --soft-mint: #e8f7f1;
+      --aero-green: #ccefe3;
+      /* aero green */
+      --pink-light: #ffe6f2;
+      --pink-medium: #ff98c3;
+      --pink: #ff5fa2;
+      --pink-dark: #c91f6a;
+      --cyan: #7df9ff;
+      --blue: #52bcf0;
+      --blue-dark: #2894ca;
+      --black: #111111;
+      --black-light: #333333;
+      --grey-dark: #b6b6b6;
+      --grey: #e7e7e7;
+      --white: #ffffff;
+    }
+
+    html,
+    body {
+      position: relative;
+      font-family: "Verdana", monospace;
+      overflow-y: auto;
+    }
+
+    /* === BACKGROUND LAYER === */
+    .background {
+      position: fixed;
+      inset: 0;
+      background-image: url('frutiger_aero_bg.png');
+      background-size: cover;
+      z-index: 0;
+    }
+
+    .background div.stripes {
+      width: 100%;
+      height: 100%;
+      background:
+        repeating-linear-gradient(45deg,
+          var(--soft-mint) 0px,
+          var(--soft-mint) 12px,
+          var(--aero-green) 12px,
+          var(--aero-green) 24px);
+      opacity: 0.3;
+    }
+
+    .background div.fish {
+      position: absolute;
+      bottom: 4%;
+      left: 10%;
+      width: 500px;
+      height: 291px;
+      background-image: url('frut_fish.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.7;
+    }
+
+    .background div.pearl {
+      display: none;
+      position: absolute;
+      top: 4%;
+      left: 70%;
+      width: 894px;
+      height: 894px;
+      background-image: url('frut_pearl.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.7;
+    }
+
+    .background div.key-chain {
+      position: absolute;
+      top: -5%;
+      left: 2%;
+      width: 400px;
+      height: 400px;
+      background-image: url('frut_key_chain.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.7;
+    }
+
+    /* === FOREGROUND LAYER === */
+    .foreground {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+      box-sizing: border-box;
+    }
+
+    /* === WINDOW FRAME === */
+    .window {
+      background: var(--white);
+      border: 2px solid var(--black);
+      border-radius: 10px;
+      box-shadow: 2px 2px 10px var(--black-light);
+      width: 720px;
+      min-height: 500px;
+    }
+
+    .titlebar {
+      background: linear-gradient(0deg, var(--blue-dark), var(--cyan));
+      color: var(--black);
+      padding: 6px 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--black);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .titlebar span {
+      font: bold 13px/14px "Verdana", monospace;
+      /* font-weight: bold; */
+    }
+
+    .titlebar span:last-child {
+      font-size: 16px;
+      line-height: 14px;
+      font-weight: normal;
+      cursor: pointer
+    }
+
+    .bold {
+      font-weight: bold !important;
+    }
+
+    .uptwopixels {
+      position: relative;
+      top: -2px;
+    }
+
+    .content {
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* === NAV === */
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    nav button {
+      background: linear-gradient(0deg, var(--grey), var(--white));
+      border: 1px solid var(--black);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--grey-dark);
+    }
+
+    nav button:hover {
+      background: linear-gradient(0deg, var(--grey-dark), var(--white));
+    }
+
+    nav button:active {
+      position: relative;
+      top: 2px;
+      left: 2px;
+      background: linear-gradient(0deg, var(--blue), var(--blue-dark));
+      color: var(--white);
+      border: 1px solid var(--black);
+      box-shadow: none;
+    }
+
+    /* === SECTIONS === */
+    section {
+      display: none;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    h1 {
+      font-size: 16px;
+      margin: 0 0 8px 0;
+    }
+
+    h2 {
+      font-size: 14px;
+      margin-top: 0;
+      color: var(--pink-dark);
+    }
+
+    .divider {
+      height: 3px;
+      background:
+        repeating-linear-gradient(90deg,
+          var(--pink) 0px,
+          var(--pink) 6px,
+          var(--white) 6px,
+          var(--white) 12px);
+      margin: 16px 0;
+    }
+
+    .note {
+      background: var(--pink-light);
+      /* border: 2px dashed var(--pink-dark); */
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    footer {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 24px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      background: var(--white);
+      padding: 4px 8px;
+      border: 1px solid var(--black);
+      border-radius: 4px;
+      box-shadow: 2px 2px 5px var(--black-light);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="background">
+    <div class="stripes"></div>
+    <div class="fish"></div>
+    <div class="pearl"></div>
+    <div class="key-chain"></div>
+  </div>
+  <div class="foreground">
+    <div class="window">
+      <div class="titlebar">
+        <span>Space of Ash</span>
+        <span><span class="uptwopixels">_</span><span class="bold">▢</span>✕</span>
+      </div>
+
+      <div class="content">
+
+        <img src="dog.png" alt="pixel illustration"
+          style="float:right; max-width:160px; margin:0 0 8px 12px; image-rendering: pixelated;">
+
+        <nav>
+          <button onclick="loadSection('intro')">Start</button>
+          <button onclick="loadSection('about')">Jag</button>
+          <button onclick="loadSection('school')">Skolan</button>
+          <button onclick="loadSection('dog')">Servicehund</button>
+          <button onclick="loadSection('ask')">Ansökan</button>
+        </nav>
+
+        <section id="intro" class="active">
+          <h2>Hej</h2>
+          <p>
+            Det här är ett personligt brev, byggt som en webbsida.
+            Inte för att vara originell, utan för att det är så här
+            jag kan förklara saker på ett sätt som håller ihop.
+          </p>
+          <p>
+            Jag är 15 år och ska börja gymnasiet i höst.
+            Det här är min berättelse om skolan, om stöd,
+            och om varför jag söker hjälp för att kunna fungera.
+          </p>
+          <div class="divider"></div>
+          <div class="note">
+            Allt på den här sidan är sant, personligt och skrivet
+            för att förklara ett behov som annars ofta försvinner
+            i formulär och rutor.
+          </div>
+        </section>
+
+        <section id="about">
+          <h2>Vem jag är</h2>
+          <p>
+            Jag är kreativ, tänker i detaljer och märker snabbt
+            mönster, stämningar och förändringar.
+            Jag tycker om system, djur och platser där
+            saker är förutsägbara.
+          </p>
+          <p>
+            Samtidigt kräver vardagen mycket energi.
+            Sådant som verkar enkelt för andra
+            tar ofta lång tid att bearbeta för mig.
+          </p>
+          <p>
+            Utåt kan det se ut som trötthet eller frånvaro.
+            Inuti pågår ett konstant arbete med att
+            sortera intryck och hålla ihop.
+          </p>
+
+          <div class="divider"></div>
+
+          <p><strong>Sådant jag tycker om:</strong></p>
+          <ul>
+            <li>[intresse]</li>
+            <li>[intresse]</li>
+            <li>[intresse]</li>
+            <li>[intresse]</li>
+          </ul>
+
+          <div class="divider"></div>
+
+          <p>
+            Jag mår bäst när jag får fördjupa mig i sådant
+            som intresserar mig på riktigt, utan tidspress.
+            Då kan jag fokusera länge, lära mig mycket
+            och känna mig kompetent.
+          </p>
+          <p>
+            När omgivningen är tydlig och lugn
+            fungerar jag bättre – både socialt
+            och kunskapsmässigt.
+          </p>
+          <p>
+            Det är också därför det är viktigt för mig
+            att ha stöd som inte bara handlar om skolan,
+            utan om hela vardagen runt omkring.
+          </p>
+          <p>
+            Den här sidan är ett exempel på hur jag
+            kan uttrycka mig när jag får använda
+            ett format som passar mig.
+          </p>
+        </section>
+
+        <section id="school">
+          <h2>skolan</h2>
+          <p>
+            Skolan är en av de platser där det märks tydligast
+            hur mycket stöd jag behöver för att fungera.
+          </p>
+          <p>
+            Gymnasiet innebär nya byggnader, fler människor,
+            högre tempo och större krav på självständighet.
+            För mig innebär det också ökad risk för stress,
+            ångest och skolfrånvaro om stödet inte är rätt.
+          </p>
+          <div class="note">
+            Med rätt hjälp är jag kapabel, motiverad
+            och vill klara skolan.
+            Utan rätt hjälp blir belastningen snabbt för stor.
+          </div>
+        </section>
+
+        <section id="dog">
+          <h2>Varför en servicehund</h2>
+          <p>
+            En servicehund är ett hjälpmedel.
+            Den kan ge stöd där vuxna, scheman
+            och anpassningar inte alltid räcker.
+          </p>
+          <ul>
+            <li>hjälpa till att bryta stressreaktioner</li>
+            <li>skapa trygghet i nya miljöer</li>
+            <li>underlätta övergångar och rutiner</li>
+            <li>ge fysisk närvaro som lugnar kroppen</li>
+          </ul>
+          <p>
+            En tränad hund är konsekvent,
+            tillgänglig och neutral –
+            och kan göra skillnad varje dag.
+          </p>
+        </section>
+
+        <section id="ask">
+          <h2>Ansökan om stöd</h2>
+          <p>
+            Jag ansöker om ekonomiskt stöd för att
+            kunna utbilda och skaffa en servicehund
+            anpassad efter mina behov.
+          </p>
+          <p>
+            Kostnaden för utbildning, certifiering
+            och utrustning är hög och svår att bära
+            utan extern hjälp.
+          </p>
+          <p>
+            Med rätt stöd ökar mina möjligheter
+            att genomföra gymnasiet, bygga
+            självständighet och få en hållbar framtid.
+          </p>
+          <div class="divider"></div>
+          <div class="note">
+            Det här är inte något extra.
+            Det är en förutsättning för att vardagen
+            ska fungera.
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Ash @ 2026
+  </footer>
+
+  <script>
+    function loadSection(id) {
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+  </script>
+</body>
+
+</html>
